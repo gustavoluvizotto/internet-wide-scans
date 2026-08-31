@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+# Internet-wide zmap scanner
+# author: Gustavo Luvizotto Cesar
+# e-mail: g.luvizottocesar@utwente.nl
+# Usage: see README.md
+
+FROM ubuntu:22.04
+
+ENV PATH="/usr/sbin:$PATH"
+ENV HOME /root
+
+RUN mkdir -p /root/shared_dir
+
+RUN echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+RUN apt-get update -y
+RUN apt-get -qq install -y python3
+RUN apt-get -qq install -y python3-pip
+
+RUN python3 -m pip install pyasn
+
+COPY create_allowlist.sh /root/create_allowlist.sh
+
+WORKDIR "/root"
+ENTRYPOINT ["./create_allowlist.sh"]

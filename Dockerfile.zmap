@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# Internet-wide zmap scanner
+# author: Gustavo Luvizotto Cesar
+# e-mail: g.luvizottocesar@utwente.nl
+# Usage: see README.md
+
+FROM ubuntu:22.04
+
+ENV PATH="/usr/sbin:$PATH"
+ENV HOME="/root"
+
+RUN echo 'debconf debconf/frontend select Noninteractive' | debconf-set-selections
+RUN apt-get update -y
+
+# Get zmap build dependencies (yes, just build inside container, who cares...)
+RUN apt -qq install wget build-essential cmake libgmp3-dev gengetopt libpcap-dev flex byacc libjson-c-dev pkg-config libunistring-dev libjudy-dev -y
+RUN \
+    cd opt && \
+    wget -nv https://github.com/zmap/zmap/archive/refs/tags/v4.3.4.tar.gz && \
+    tar -xvf v4.3.4.tar.gz && \
+    cd zmap-4.3.4 && \
+    cmake -DENABLE_DEVELOPMENT=OFF -DENABLE_LOG_TRACE=OFF . && make -j 6  && \
+    make install
+
+WORKDIR "/root"
+
+RUN mkdir -p /root/shared_dir
+
+ENTRYPOINT ["zmap"]
